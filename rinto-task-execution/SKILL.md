@@ -38,19 +38,19 @@ rinto-pmo project list
 rinto-pmo project show <project-slug>
 ```
 
-`project show` 返回项目描述以及仓库 URL、目录名和默认分支。确认当前工作区对应任务所属的仓库，
+`project show` 返回项目描述以及仓库名称、URL 和 id。确认当前工作区对应任务所属的仓库，
 不要因为本地恰好打开了另一个仓库就在错误的位置实现。
 
 查看项目里无人领取且尚未结束的实际工作：
 
 ```sh
-rinto-pmo task list <project-slug> --kind work --assignee-id none --live true
+rinto-pmo task list <project-slug> --assignee-id none --live true
 ```
 
 **不带 project slug 就是跨项目的整个任务池**，容量本来就是跨项目共享的：
 
 ```sh
-rinto-pmo task list --kind work --assignee-id none --live true --sort plan
+rinto-pmo task list --assignee-id none --live true --sort plan
 ```
 
 `--sort plan` 是排期板自己的顺序（优先级 → 排到的那天 → 建的时间），
@@ -59,11 +59,8 @@ rinto-pmo task list --kind work --assignee-id none --live true --sort plan
 恢复工作时，先看当前 actor 已领取的任务：
 
 ```sh
-rinto-pmo task list <project-slug> --kind work --mine --live true
+rinto-pmo task list <project-slug> --mine --live true
 ```
-
-`summary` 是工作分解的汇总节点，不是可以领取和执行的工作，
-所以开发任务池必须带 `--kind work`。
 
 ### 这条活在不在计划里
 
@@ -79,7 +76,7 @@ rinto-pmo schedule --from 2026-09-07 --to 2026-09-21
 真要找 backlog 里最该捞的一条：
 
 ```sh
-rinto-pmo task list --kind work --live true --scheduled false --sort plan
+rinto-pmo task list --live true --scheduled false --sort plan
 ```
 
 用户明确指名的任务照做，不必先查计划；上面这些是**自己挑活**时用的。
@@ -104,7 +101,6 @@ rinto-pmo task show <task-id>
 
 - `title` 和 `description`：交付目标与约束
 - `document_id`：实现依据
-- `parent_id`：它在工作分解中的位置
 - `due_on`、`estimate`：期限和估算
 - `assignee_id`：确实是当前 actor
 - `priority`：从所属 Requirement 实时读取，只读；在需求上调整。`planned_start_on`：任务选入计划的日期。
@@ -200,7 +196,7 @@ rinto-pmo doc list --project-id <project-id>
 
 ## 4. 开始、实现、验证
 
-只有在已经领取且准备实际动手时才开始任务：
+只有在已经领取且准备实际动手时才开始任务，同时记录该任务的实际开始时间（含时区）：
 
 ```sh
 rinto-pmo task start <task-id>
@@ -208,6 +204,9 @@ rinto-pmo task start <task-id>
 
 然后按任务和关联文档实现。遵守客户代码库自己的 `AGENTS.md`、测试和提交规范；
 Rinto 的任务描述不会替代仓库约定。
+每个任务单独记录开始、暂停/恢复和实际完成时间；任务通过验证时即记下完成时间，
+不要等一批任务全部做完才给它们使用同一个结束时间。中断后恢复工作时沿用记录，
+不能把恢复会话的时间当作最初开始时间，也不能在补报时才 start 来制造执行时长。
 
 完成状态意味着交付已经达到任务要求，不只是“代码写了一半”。在回报完成前：
 
@@ -217,16 +216,25 @@ Rinto 的任务描述不会替代仓库约定。
 
 ## 5. 回报结果
 
-验证通过后：
+验证通过后，必须携带本任务实际用时完成：
 
 ```sh
-rinto-pmo task complete <task-id>
-rinto-pmo task complete <task-id> --actual-minutes 90
+rinto-pmo task complete <task-id> --actual-minutes <实际分钟数>
+rinto-pmo task show <task-id>
 ```
 
-通常用第一种：服务端会根据 `started_at` 自动计算整分钟，未满一分钟向上取整。
-需要纠正时才用第二种显式覆盖；已有值会保留，之后也可以用 `task update` 修正。
-这个数字会用于后续估算校准，不要覆盖成猜测值。
+按记录的实际开始和完成时间计算本任务用时，扣除明确记录的暂停时间，
+有不足一分钟的部分向上取整（例如 61 秒记 2 分钟，实际做过但未满一分钟记 1 分钟）。
+`--actual-minutes` 是耗时分钟数；`completed_at` 由服务端在 complete 时写入，
+不要把日期、时间戳或预估工时当作实际分钟数传入。
+批量补报时逐个任务使用各自的用时，不把整批总用时重复填给每个任务。
+
+不要省略 `--actual-minutes`，也不要用 0、预估值或猜测值占位。
+服务端虽然支持按 `started_at` 自动计时，但会保留已有 actual_minutes（包括 0），
+补报时间也不一定等于实际完成时间。若记录缺失，先核实 task show 的 started_at 和
+执行日志；仍不能确定实际用时时向用户确认，不能为了提交完成而伪造数字。
+完成后检查返回结果或 task show 的 status、completed_at 和 actual_minutes，确认
+状态为 done、完成时间非空且耗时与本次提交一致，再报告任务完成。
 
 如果确认无法继续、需要让别人接手，释放所有权：
 
@@ -240,10 +248,19 @@ rinto-pmo task release <task-id>
 注意：`release` 之后这条任务就没有持有人了。如果后来又想把它做完，必须先重新
 `claim` —— 服务端不接受完成一条无人持有的任务。
 
+## 需求
+
+任务归属的需求由产品/架构维护。开发端只改它的进度标记：
+
+```sh
+rinto-pmo requirement update <requirement-id> --status <draft|analyzed|active|completed>
+```
+
+不要改它的标题、描述或优先级 —— 那是产品判断，不是执行任务的一部分。
+
 ## 状态纪律
 
 - 不要处理未领取的任务。
-- 不要对 `summary` 节点执行 claim/start/complete。
 - `open → start → in_progress → complete → done` 是正常路径。
 - claim 冲突后换任务，不自动重试。
 - 收到 `403 task_not_yours` 不要重试，也不要试图绕过：换一条自己领的任务。
