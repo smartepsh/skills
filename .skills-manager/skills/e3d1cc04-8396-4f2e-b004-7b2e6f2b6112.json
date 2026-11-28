@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "e3d1cc04-8396-4f2e-b004-7b2e6f2b6112",
+  "path": "ui-ux-pro-max",
+  "path_key": "ui-ux-pro-max",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max",
+    "subpath": ".claude/skills/ui-ux-pro-max",
+    "branch": null
+  }
+}
