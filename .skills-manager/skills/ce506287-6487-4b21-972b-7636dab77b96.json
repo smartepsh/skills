@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "ce506287-6487-4b21-972b-7636dab77b96",
+  "path": "erlang-otp-behaviors",
+  "path_key": "erlang-otp-behaviors",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "thebushidocollective/han/erlang-otp-behaviors",
+    "subpath": "plugins/languages/erlang/skills/erlang-otp-behaviors",
+    "branch": null
+  }
+}
