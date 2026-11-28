@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "a2d1e77e-c1b3-4b13-aac0-269b319c2fec",
+  "path": "architecture-patterns",
+  "path_key": "architecture-patterns",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "wshobson/agents/architecture-patterns",
+    "subpath": "plugins/backend-development/skills/architecture-patterns",
+    "branch": null
+  }
+}
