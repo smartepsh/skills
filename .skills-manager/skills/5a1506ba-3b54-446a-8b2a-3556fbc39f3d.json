@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "5a1506ba-3b54-446a-8b2a-3556fbc39f3d",
+  "path": "elixir",
+  "path_key": "elixir",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "mindrally/skills/elixir",
+    "subpath": "elixir",
+    "branch": null
+  }
+}

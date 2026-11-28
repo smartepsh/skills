@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "b9165313-031e-4d9b-b378-55a841b93acd",
+  "path": "ecto-patterns",
+  "path_key": "ecto-patterns",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "bobmatnyc/claude-mpm-skills/ecto-patterns",
+    "subpath": "toolchains/elixir/data/ecto-patterns",
+    "branch": null
+  }
+}

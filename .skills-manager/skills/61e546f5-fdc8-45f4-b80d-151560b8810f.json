@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "61e546f5-fdc8-45f4-b80d-151560b8810f",
+  "path": "effect-ts",
+  "path_key": "effect-ts",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "skillssh",
+    "ref": "effect-ts/skills/effect-ts",
+    "subpath": "skills/effect-ts",
+    "branch": null
+  }
+}
